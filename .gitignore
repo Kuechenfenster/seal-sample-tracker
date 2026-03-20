@@ -54,3 +54,7 @@ static/uploads/*/static/uploads/*/
 
 # Keep directory structure but ignore contents
 !static/uploads/.gitkeep
+
+# Agent Zero project files
+.a0proj/
+.a0proj/*
