@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Samples - Seal Sample Tracker{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h1>Samples</h1>
+    </div>
+    <div class="col-md-6 text-end">
+        <div class="btn-group" role="group">
+            <a href="{{ url_for('export_csv') }}" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
+            </a>
+            <a href="{{ url_for('export_excel') }}" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-file-earmark-excel"></i> Export Excel
+            </a>
+        </div>
+        {% if current_user.can_create_sample() %}
+        <a href="{{ url_for('sample_create') }}" class="btn btn-primary ms-2">
+            <i class="bi bi-plus-circle"></i> New Sample
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Advanced Search -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-search"></i> Advanced Search</h6>
+    </div>
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('samples_search') }}" class="row g-3">
+            <div class="col-md-3">
+                <input type="text" name="q" class="form-control" placeholder="Search product code, eng ID, batch..." value="{{ search_query or '' }}">
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="on_hold" {% if status_filter == 'on_hold' %}selected{% endif %}>On Hold</option>
+                    <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>Approved</option>
+                    <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="location" class="form-select">
+                    <option value="">All Locations</option>
+                    <option value="factory" {% if location_filter == 'factory' %}selected{% endif %}>Factory</option>
+                    <option value="office" {% if location_filter == 'office' %}selected{% endif %}>Office</option>
+                    <option value="archived" {% if location_filter == 'archived' %}selected{% endif %}>Archived</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="date" name="date_from" class="form-control" placeholder="From date" value="{{ date_from or '' }}">
+            </div>
+            <div class="col-md-2">
+                <input type="date" name="date_to" class="form-control" placeholder="To date" value="{{ date_to or '' }}">
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i></button>
+            </div>
+        </form>
+        <div class="mt-2">
+            <small class="text-muted">Quick filters:</small>
+            <a href="{{ url_for('samples_list', status='pending') }}" class="badge bg-secondary text-decoration-none">Pending</a>
+            <a href="{{ url_for('samples_list', status='approved') }}" class="badge bg-success text-decoration-none">Approved</a>
+            <a href="{{ url_for('samples_list', status='on_hold') }}" class="badge bg-info text-decoration-none">On Hold</a>
+            <a href="{{ url_for('samples_list', location='factory') }}" class="badge bg-warning text-dark text-decoration-none">At Factory</a>
+            <a href="{{ url_for('samples_list', location='office') }}" class="badge bg-primary text-decoration-none">At Office</a>
+        </div>
+    </div>
+</div>
+
+<!-- Results count -->
+<div class="mb-3 d-flex justify-content-between align-items-center">
+    <span class="text-muted">{{ samples|length }} sample(s) found</span>
+    {% if search_query or status_filter or location_filter or date_from or date_to %}
+    <a href="{{ url_for('samples_list') }}" class="btn btn-sm btn-outline-secondary">Clear all filters</a>
+    {% endif %}
+</div>
+
+<!-- Samples Table -->
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Product Code</th>
+                        <th>Engineering ID</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Seal Date</th>
+                        <th>Sealed By</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sample in samples %}
+                    <tr class="{{ 'opacity-75' if sample.status in ['approved', 'rejected'] }}">
+                        <td>{{ sample.id }}</td>
+                        <td><strong>{{ sample.get_full_product_code() }}</strong></td>
+                        <td>{{ sample.engineering_id }}</td>
+                        <td><span class="badge bg-{{ 'warning' if sample.current_location == 'factory' else 'info' if sample.current_location == 'office' else 'secondary' }}">{{ sample.current_location|title }}</span></td>
+                        <td><span class="badge bg-{{ 'secondary' if sample.status == 'pending' else 'info' if sample.status == 'on_hold' else 'success' if sample.status == 'approved' else 'danger' }}">{{ sample.status|replace('_', ' ')|title }}</span></td>
+                        <td>{{ sample.seal_sample_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ sample.sealer.username }}</td>
+                        <td>
+                            <a href="{{ url_for('sample_detail', id=sample.id) }}" class="btn btn-sm btn-primary">View</a>
+                            <a href="{{ url_for('sample_qr', id=sample.id) }}" class="btn btn-sm btn-outline-secondary">QR</a>
+                            <a href="{{ url_for('sample_history', id=sample.id) }}" class="btn btn-sm btn-outline-info"><i class="bi bi-clock-history"></i></a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8" class="text-center py-4 text-muted">No samples found matching the criteria.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

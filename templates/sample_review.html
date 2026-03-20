@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Review Sample {{ sample.get_full_product_code() }} - Seal Sample Tracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="mb-4">Review Sample</h1>
+        
+        <div class="alert alert-info">
+            <strong>Product:</strong> {{ sample.get_full_product_code() }}<br>
+            <strong>Engineering ID:</strong> {{ sample.engineering_id }}<br>
+            <strong>Sealed by:</strong> {{ sample.sealer.username }}
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Review Decision</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-4">
+                        {{ form.status.label(class="form-label") }}
+                        {% for subfield in form.status %}
+                        <div class="form-check">
+                            {{ subfield(class="form-check-input") }}
+                            {{ subfield.label(class="form-check-label") }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mb-4">
+                        {{ form.office_comments.label(class="form-label") }}
+                        {{ form.office_comments(class="form-control" + (" is-invalid" if form.office_comments.errors else ""), rows="5") }}
+                        {% if form.office_comments.errors %}
+                            <div class="invalid-feedback">{{ form.office_comments.errors[0] }}</div>
+                        {% endif %}
+                        <div class="form-text">Please provide details on your decision.</div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('sample_detail', id=sample.id) }}" class="btn btn-outline-secondary">Cancel</a>
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

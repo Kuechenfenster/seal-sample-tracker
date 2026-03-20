@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}QR Code - Sample {{ sample.get_full_product_code() }} - Seal Sample Tracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 text-center">
+        <h1 class="mb-4">QR Code</h1>
+        
+        <div class="alert alert-info">
+            <strong>Sample:</strong> {{ sample.get_full_product_code() }}
+        </div>
+        
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <img src="data:image/png;base64,{{ qr_code }}" class="img-fluid mb-3" alt="QR Code">
+                <h5 class="card-title">{{ sample.get_full_product_code() }}</h5>
+                <p class="card-text text-muted">
+                    Status: {{ sample.qr_code_status|replace('_', ' ')|title }}
+                </p>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <a href="{{ url_for('sample_detail', id=sample.id) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Sample
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

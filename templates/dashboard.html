@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Seal Sample Tracker{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">Dashboard</h1>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-2 col-6 mb-3">
+        <div class="card text-center bg-primary text-white">
+            <div class="card-body">
+                <h2 class="card-title">{{ stats.total }}</h2>
+                <p class="card-text small">Total Samples</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-6 mb-3">
+        <div class="card text-center bg-warning text-dark">
+            <div class="card-body">
+                <h2 class="card-title">{{ stats.pending }}</h2>
+                <p class="card-text small">Pending</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-6 mb-3">
+        <div class="card text-center bg-info text-white">
+            <div class="card-body">
+                <h2 class="card-title">{{ stats.on_hold }}</h2>
+                <p class="card-text small">On Hold</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-6 mb-3">
+        <div class="card text-center bg-success text-white">
+            <div class="card-body">
+                <h2 class="card-title">{{ stats.approved }}</h2>
+                <p class="card-text small">Approved</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-6 mb-3">
+        <div class="card text-center bg-danger text-white">
+            <div class="card-body">
+                <h2 class="card-title">{{ stats.rejected }}</h2>
+                <p class="card-text small">Rejected</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-6 mb-3">
+        <div class="card text-center bg-secondary text-white">
+            <div class="card-body">
+                <h2 class="card-title">{{ stats.at_factory }}</h2>
+                <p class="card-text small">At Factory</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Samples -->
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Recent Samples</h5>
+                <a href="{{ url_for('samples_list') }}" class="btn btn-sm btn-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product Code</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Seal Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sample in samples %}
+                            <tr>
+                                <td>{{ sample.get_full_product_code() }}</td>
+                                <td><span class="badge bg-{{ 'warning' if sample.current_location == 'factory' else 'info' }}">{{ sample.current_location|title }}</span></td>
+                                <td><span class="badge bg-{{ 'secondary' if sample.status == 'pending' else 'info' if sample.status == 'on_hold' else 'success' if sample.status == 'approved' else 'danger' }}">{{ sample.status|replace('_', ' ')|title }}</span></td>
+                                <td>{{ sample.seal_sample_date.strftime('%Y-%m-%d') }}</td>
+                                <td><a href="{{ url_for('sample_detail', id=sample.id) }}" class="btn btn-sm btn-outline-primary">View</a></td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="5" class="text-center py-3 text-muted">No samples yet</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                {% if current_user.can_create_sample() %}
+                <a href="{{ url_for('sample_create') }}" class="btn btn-primary w-100 mb-2">
+                    <i class="bi bi-plus-circle"></i> Create New Sample
+                </a>
+                {% endif %}
+                <a href="{{ url_for('samples_list') }}" class="btn btn-outline-secondary w-100 mb-2">
+                    <i class="bi bi-boxes"></i> View All Samples
+                </a>
+                {% if current_user.can_manage_users() %}
+                <a href="{{ url_for('users_list') }}" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-people"></i> Manage Users
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0">Welcome!</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">You are logged in as <strong>{{ current_user.username }}</strong>.</p>
+                <p class="card-text"><small class="text-muted">Role: {{ current_user.role.replace('_', ' ').title() }}</small></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

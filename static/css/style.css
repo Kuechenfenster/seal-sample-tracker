@@ -1,0 +1,45 @@
+/* Custom styles for Seal Sample Tracker */
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+.navbar-brand i {
+    margin-right: 0.5rem;
+}
+
+.card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.badge {
+    font-weight: 500;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+.footer {
+    background-color: #f8f9fa;
+    border-top: 1px solid #dee2e6;
+}
+
+.navbar-nav .nav-link i {
+    margin-right: 0.25rem;
+}
+
+.sample-image {
+    max-height: 200px;
+    object-fit: contain;
+}
+
+img[alt="QR Code"] {
+    max-width: 250px;
+}

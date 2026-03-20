@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}History - Sample {{ sample.get_full_product_code() }} - Seal Sample Tracker{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1>Sample History</h1>
+        <p class="text-muted">{{ sample.get_full_product_code() }} - {{ sample.engineering_id }}</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('sample_detail', id=sample.id) }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Sample
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-clock-history"></i> Audit Log</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Time</th>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Field</th>
+                        <th>Old Value</th>
+                        <th>New Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td><small>{{ log.timestamp.strftime('%Y-%m-%d %H:%M') }}</small></td>
+                        <td>{{ log.user.username }}</td>
+                        <td>
+                            <span class="badge bg-{{ 'success' if log.action == 'created' else 'primary' if log.action == 'updated' else 'info' if log.action == 'reviewed' else 'warning' }}">
+                                {{ log.action|title }}
+                            </span>
+                        </td>
+                        <td><small>{{ log.field_name or '-' }}</small></td>
+                        <td><small class="text-muted">{{ log.old_value or '-' }}</small></td>
+                        <td><small>{{ log.new_value or '-' }}</small></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            No history entries found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if sample.created_at %}
+<div class="card mt-3">
+    <div class="card-body">
+        <h6 class="card-title">Sample Timeline</h6>
+        <ul class="list-unstyled mb-0">
+            <li><i class="bi bi-calendar-plus text-success"></i> <strong>Created:</strong> {{ sample.created_at.strftime('%Y-%m-%d %H:%M') }}</li>
+            {% if sample.reviewed_at %}
+            <li><i class="bi bi-check-circle text-primary"></i> <strong>Reviewed:</strong> {{ sample.reviewed_at.strftime('%Y-%m-%d %H:%M') }}</li>
+            {% endif %}
+            <li><i class="bi bi-clock text-secondary"></i> <strong>Last Updated:</strong> {{ sample.updated_at.strftime('%Y-%m-%d %H:%M') }}</li>
+        </ul>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

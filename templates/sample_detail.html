@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}Sample {{ sample.get_full_product_code() }} - Seal Sample Tracker{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1>Sample Details</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('sample_qr', id=sample.id) }}" class="btn btn-outline-secondary"><i class="bi bi-qr-code"></i> QR Code</a>
+        {% if sample.status == sample.STATUS_PENDING and current_user.can_review_sample() %}
+        <a href="{{ url_for('sample_review', id=sample.id) }}" class="btn btn-primary"><i class="bi bi-clipboard-check"></i> Review</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Product Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Product Code</label>
+                        <p class="mb-0 font-monospace">{{ sample.get_full_product_code() }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Engineering ID</label>
+                        <p class="mb-0">{{ sample.engineering_id }}</p>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Batch Code</label>
+                        <p class="mb-0">{{ sample.batch_code }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Seal Date</label>
+                        <p class="mb-0">{{ sample.seal_sample_date.strftime('%Y-%m-%d') }}</p>
+                    </div>
+                </div>
+                {% if sample.artwork_revision_id or sample.manual_revision_id %}
+                <div class="row">
+                    {% if sample.artwork_revision_id %}
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Artwork Revision ID</label>
+                        <p class="mb-0">{{ sample.artwork_revision_id }}</p>
+                    </div>
+                    {% endif %}
+                    {% if sample.manual_revision_id %}
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Manual Revision ID</label>
+                        <p class="mb-0">{{ sample.manual_revision_id }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if sample.factory_comments or sample.office_comments %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Comments</h5>
+            </div>
+            <div class="card-body">
+                {% if sample.factory_comments %}
+                <div class="mb-3">
+                    <label class="text-muted small">Factory Comments</label>
+                    <p class="mb-0">{{ sample.factory_comments }}</p>
+                </div>
+                {% endif %}
+                {% if sample.office_comments %}
+                <div class="mb-3">
+                    <label class="text-muted small">Office Comments</label>
+                    <p class="mb-0">{{ sample.office_comments }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Status</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="text-muted small">Current Status</label>
+                    <div class="mt-1">
+                        <span class="badge bg-{{ 'secondary' if sample.status == 'pending' else 'info' if sample.status == 'on_hold' else 'success' if sample.status == 'approved' else 'danger' }} fs-6">
+                            {{ sample.status|replace('_', ' ')|title }}
+                        </span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Current Location</label>
+                    <div class="mt-1">
+                        <span class="badge bg-{{ 'warning' if sample.current_location == 'factory' else 'info' if sample.current_location == 'office' else 'secondary' }} fs-6">
+                            {{ sample.current_location|title }}
+                        </span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">QR Code Status</label>
+                    <div class="mt-1">
+                        <span class="badge bg-{{ 'secondary' if sample.qr_code_status == 'not_generated' else 'info' if sample.qr_code_status == 'generated' else 'primary' if sample.qr_code_status == 'printed' else 'success' }} fs-6">
+                            {{ sample.qr_code_status|replace('_', ' ')|title }}
+                        </span>
+                    </div>
+                </div>
+                {% if sample.reviewed_by %}
+                <div class="mb-3">
+                    <label class="text-muted small">Reviewed By</label>
+                    <p class="mb-0">{{ sample.reviewer.username }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Reviewed At</label>
+                    <p class="mb-0">{{ sample.reviewed_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Sealer Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="text-muted small">Sealed By</label>
+                    <p class="mb-0">{{ sample.sealer.username }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Created At</label>
+                    <p class="mb-0">{{ sample.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                </div>
+            </div>
+        </div>
+        
+        {% if sample.attachments %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Attachments</h5>
+            </div>
+            <div class="card-body">
+                {% for attachment in sample.attachments %}
+                <div class="mb-3">
+                    <label class="text-muted small">{{ 'With Packaging' if attachment.attachment_type == 'with_packaging' else 'Without Packaging' }}</label>
+                    <div class="mt-2">
+                        <img src="{{ url_for('uploaded_file', filename=attachment.file_path.split('/')[-1]) }}" class="img-fluid rounded border" alt="{{ attachment.filename }}">
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

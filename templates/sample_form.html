@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Seal Sample Tracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="mb-4">{{ title }}</h1>
+        
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.product_code.label(class="form-label") }}
+                            {{ form.product_code(class="form-control" + (" is-invalid" if form.product_code.errors else "")) }}
+                            {% if form.product_code.errors %}
+                                <div class="invalid-feedback">{{ form.product_code.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            {{ form.product_suffix.label(class="form-label") }}
+                            {{ form.product_suffix(class="form-control" + (" is-invalid" if form.product_suffix.errors else "")) }}
+                            {% if form.product_suffix.errors %}
+                                <div class="invalid-feedback">{{ form.product_suffix.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            {{ form.seal_sample_date.label(class="form-label") }}
+                            {{ form.seal_sample_date(class="form-control" + (" is-invalid" if form.seal_sample_date.errors else "")) }}
+                            {% if form.seal_sample_date.errors %}
+                                <div class="invalid-feedback">{{ form.seal_sample_date.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.engineering_id.label(class="form-label") }}
+                            {{ form.engineering_id(class="form-control" + (" is-invalid" if form.engineering_id.errors else "")) }}
+                            {% if form.engineering_id.errors %}
+                                <div class="invalid-feedback">{{ form.engineering_id.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            {{ form.batch_code.label(class="form-label") }}
+                            {{ form.batch_code(class="form-control" + (" is-invalid" if form.batch_code.errors else "")) }}
+                            {% if form.batch_code.errors %}
+                                <div class="invalid-feedback">{{ form.batch_code.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.artwork_revision_id.label(class="form-label") }}
+                            {{ form.artwork_revision_id(class="form-control" + (" is-invalid" if form.artwork_revision_id.errors else "")) }}
+                            {% if form.artwork_revision_id.errors %}
+                                <div class="invalid-feedback">{{ form.artwork_revision_id.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            {{ form.manual_revision_id.label(class="form-label") }}
+                            {{ form.manual_revision_id(class="form-control" + (" is-invalid" if form.manual_revision_id.errors else "")) }}
+                            {% if form.manual_revision_id.errors %}
+                                <div class="invalid-feedback">{{ form.manual_revision_id.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.factory_comments.label(class="form-label") }}
+                        {{ form.factory_comments(class="form-control" + (" is-invalid" if form.factory_comments.errors else ""), rows="3") }}
+                        {% if form.factory_comments.errors %}
+                            <div class="invalid-feedback">{{ form.factory_comments.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <h5>Product Photos</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.photo_with_packaging.label(class="form-label") }}
+                            {{ form.photo_with_packaging(class="form-control" + (" is-invalid" if form.photo_with_packaging.errors else "")", accept="image/*") }}
+                            {% if form.photo_with_packaging.errors %}
+                                <div class="invalid-feedback">{{ form.photo_with_packaging.errors[0] }}</div>
+                            {% endif %}
+                            <div class="form-text">Upload photo of product with packaging</div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            {{ form.photo_without_packaging.label(class="form-label") }}
+                            {{ form.photo_without_packaging(class="form-control" + (" is-invalid" if form.photo_without_packaging.errors else "")", accept="image/*") }}
+                            {% if form.photo_without_packaging.errors %}
+                                <div class="invalid-feedback">{{ form.photo_without_packaging.errors[0] }}</div>
+                            {% endif %}
+                            <div class="form-text">Upload photo of product without packaging</div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('samples_list') }}" class="btn btn-outline-secondary">Cancel</a>
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
